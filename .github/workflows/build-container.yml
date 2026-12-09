@@ -1,0 +1,49 @@
+name: Build formal-verification-tools Container
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/build-container.yml
+      - '.github/workflows/containers/**'
+  pull_request:
+    paths:
+      - .github/workflows/build-container.yml
+      - '.github/workflows/containers/**'
+
+jobs:
+  build-container:
+    if: github.repository_owner == 'llvm'
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/workflows/containers
+      - name: Build Container
+        uses: llvm/llvm-project/.github/actions/build-container@d770860630c7ce03a84c4e525fbad000744bd647
+        with:
+          container-name: formal-verification-tools
+          context: .github/workflows/containers/formal-verification-tools
+          dockerfile: .github/workflows/containers/Dockerfile
+          test-command: llubi --version && alive-exec --version
+
+  push-container:
+    if: github.event_name == 'push'
+    needs:
+      - build-container
+    permissions:
+      packages: write
+    runs-on: ubuntu-26.04
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: llvm/llvm-project/.github/actions/push-container@d770860630c7ce03a84c4e525fbad000744bd647
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
