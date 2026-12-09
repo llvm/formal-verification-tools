@@ -1,7 +1,5 @@
 FROM ghcr.io/llvm/ci-ubuntu-26.04:latest AS builder
 
-ARG LLVM_COMMIT=c1cb85e5cda9744b82993fffec5aa520395e6105
-
 RUN sudo apt-get update && \
     DEBIAN_FRONTEND=noninteractive sudo apt-get install -y --no-install-recommends \
     libz3-dev \
@@ -12,12 +10,14 @@ RUN sudo apt-get update && \
 WORKDIR /src
 
 # Fetch and build LLVM (llubi + libraries required by alive-exec).
+ARG LLVM_COMMIT=c1cb85e5cda9744b82993fffec5aa520395e6105
 RUN mkdir -p /src/llvm-project && \
     curl -fsSL "https://github.com/llvm/llvm-project/archive/${LLVM_COMMIT}.tar.gz" | \
     tar -xz --strip-components=1 -C /src/llvm-project
 
 RUN cmake -B /src/llvm-project/build -S /src/llvm-project/llvm -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
+    -DLLVM_ENABLE_ASSERTIONS=ON \
     -DLLVM_TARGETS_TO_BUILD=host \
     -DLLVM_ENABLE_RTTI=ON \
     -DLLVM_ENABLE_EH=ON \

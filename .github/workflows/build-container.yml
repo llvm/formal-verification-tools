@@ -30,7 +30,7 @@ jobs:
         with:
           container-name: formal-verification-tools
           context: .github/workflows/containers/formal-verification-tools
-          dockerfile: .github/workflows/containers/Dockerfile
+          dockerfile: .github/workflows/containers/formal-verification-tools/Dockerfile
           test-command: llubi --version && alive-exec --version
 
   push-container:
