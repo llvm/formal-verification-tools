@@ -28,7 +28,7 @@ RUN cmake -B /src/llvm-project/build -S /src/llvm-project/llvm -G Ninja \
     -DLLVM_ENABLE_LIBXML2=OFF \
     -DLLVM_ENABLE_TERMINFO=OFF \
     -DLLVM_ENABLE_LIBEDIT=OFF && \
-    ninja -C /src/llvm-project/build llubi llvm-libraries
+    ninja -C /src/llvm-project/build llubi llvm-libraries FileCheck
 
 # Fetch and build Alive2 (alive-exec) against the LLVM build above.
 ARG ALIVE2_COMMIT=57561126987d3627f83cc569173bf8386848bb48
@@ -47,10 +47,13 @@ FROM docker.io/library/ubuntu:26.04
 
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    libz3-4 && \
+    libz3-4 python3 python3-pip && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /src/llvm-project/build/bin/llubi /usr/local/bin/llubi
+COPY --from=builder /src/llvm-project/build/bin/FileCheck /usr/local/bin/FileCheck
 COPY --from=builder /src/alive2/build/alive-exec /usr/local/bin/alive-exec
+
+RUN pip3 install --break-system-packages lit==23.1.7
 
